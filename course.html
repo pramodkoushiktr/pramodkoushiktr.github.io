@@ -72,6 +72,7 @@ footer{background:var(--foot-bg);color:var(--foot-fg);padding:1.75rem 0;font-siz
 footer p{margin:0}
 @media (max-width:520px){.year{grid-template-columns:1fr;gap:.5rem}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 </style>
 </head>
 <body>
@@ -100,19 +101,19 @@ footer p{margin:0}
 <li>Start date: to be announced</li>
 <li>Price: to be announced, with a lower founding-student price for these batches</li>
 </ul>
-<!-- REPLACE the action URL with your Formspree, Tally or Google Form endpoint. -->
-<form action="https://formspree.io/f/REPLACE_WITH_YOUR_FORM_ID" method="POST">
+<form id="waitlist-form" novalidate>
 <h2>Join the waitlist</h2>
-<label for="name">Name</label>
-<input id="name" name="name" type="text" required autocomplete="name">
-<label for="email">Email</label>
-<input id="email" name="email" type="email" required autocomplete="email">
-<label for="phone">WhatsApp number</label>
-<input id="phone" name="whatsapp" type="tel" autocomplete="tel">
-<label for="goal">Which GATE year are you aiming for, and what is your biggest struggle?</label>
-<textarea id="goal" name="goal" rows="3"></textarea>
-<button type="submit">Join the waitlist</button>
-<p class="note">Joining is free and does not commit you to buy. I will only message you about this course.</p>
+<label for="w-name">Name</label>
+<input id="w-name" name="name" type="text" required autocomplete="name" maxlength="100">
+<label for="w-email">Email</label>
+<input id="w-email" name="email" type="email" required autocomplete="email" maxlength="200">
+<label for="w-phone">WhatsApp number</label>
+<input id="w-phone" name="whatsapp" type="tel" autocomplete="tel" maxlength="30">
+<label for="w-goal">Which GATE year are you aiming for, and what is your biggest struggle?</label>
+<textarea id="w-goal" name="goal" rows="3" maxlength="1000"></textarea>
+<div class="hp" aria-hidden="true"><label for="w-web">Leave this empty</label><input id="w-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+<button type="submit" id="w-send">Join the waitlist</button>
+<p class="note" id="w-status" role="status" aria-live="polite">Joining is free and does not commit you to buy. I will only message you about this course.</p>
 </form>
 </div>
 </main>
@@ -129,6 +130,24 @@ r.setAttribute('data-theme',n);
 try{localStorage.setItem('theme',n);}catch(e){}
 paint();});
 paint();
+})();
+</script>
+<script>
+(function(){
+var ENDPOINT="https://script.google.com/macros/s/REPLACE_WITH_YOUR_DEPLOYMENT_ID/exec";
+var f=document.getElementById("waitlist-form"),st=document.getElementById("w-status"),btn=document.getElementById("w-send");
+f.addEventListener("submit",function(e){
+e.preventDefault();
+var name=f.name.value.trim(),email=f.email.value.trim();
+if(!name){st.textContent="Please enter your name.";f.name.focus();return;}
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){st.textContent="Please enter a valid email address.";f.email.focus();return;}
+if(ENDPOINT.indexOf("REPLACE")!==-1){st.textContent="This form is not connected yet. Please try again later.";return;}
+btn.disabled=true;st.textContent="Sending...";
+fetch(ENDPOINT,{method:"POST",mode:"no-cors",body:new URLSearchParams({type:"waitlist",name:name,email:email,whatsapp:f.whatsapp.value.trim(),goal:f.goal.value.trim(),website:f.website.value})})
+.then(function(){st.textContent="You are on the waitlist. Thank you, I will be in touch.";f.reset();})
+.catch(function(){st.textContent="Could not send. Please check your connection and try again.";})
+.then(function(){btn.disabled=false;});
+});
 })();
 </script>
 </body>
