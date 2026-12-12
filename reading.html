@@ -168,6 +168,8 @@ rows.sort(function(a,z){var x=a.cells[col].textContent.trim(),y=z.cells[col].tex
 return (num?(parseInt(x)||0)-(parseInt(y)||0):x.localeCompare(y))*dir;});
 rows.forEach(function(r){body.appendChild(r);});});});
 var SHEET_CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vR6R3YczbjhT1zTYlMFkiWDvg_hstscmZdce1-vs9PGCQJh6eAWh9-d7SV81I67v7i9PmVkELSG5n8V/pub?gid=0&single=true&output=csv";
+// Years to show. Leave empty [] to show every year. Example: var SHOW_YEARS=[2024,2025];
+var SHOW_YEARS=[2026];
 function msg(text){body.innerHTML="";var tr=body.insertRow();tr.className="msg";var td=tr.insertCell();td.colSpan=4;td.textContent=text;count();}
 function parseCSV(text){var rows=[],row=[],cur="",q=false,i,ch;
 for(i=0;i<text.length;i++){ch=text.charAt(i);
@@ -185,11 +187,12 @@ ib=head.indexOf("book_name"),ia=head.indexOf("author"),iy=head.indexOf("read_yea
 if(ib<0||ia<0||iy<0){throw new Error("columns");}
 body.innerHTML="";
 rows.forEach(function(r){var name=(r[ib]||"").trim();if(!name){return;}
+if(SHOW_YEARS.length&&SHOW_YEARS.indexOf(parseInt((r[iy]||"").replace(/[^0-9]/g,""),10))===-1){return;}
 var tr=body.insertRow();tr.insertCell();
 tr.insertCell().textContent=name;
 tr.insertCell().textContent=(r[ia]||"").trim();
 tr.insertCell().textContent=(r[iy]||"").trim();});
-if(!body.rows.length){msg("No books found yet.");}else{count();}
+if(!body.rows.length){msg(SHOW_YEARS.length?"No books found for the selected years.":"No books found yet.");}else{count();}
 }).catch(function(){msg("Could not load the reading list. Please try again later.");});}
 count();
 })();
