@@ -91,6 +91,8 @@ tbody td{padding:.65rem .9rem;vertical-align:top}
 tbody td:first-child::before{content:counter(book)}
 tbody td:first-child{width:3.5rem}
 tbody tr:hover{background:var(--dark);color:var(--white)}
+tbody tr.msg{counter-increment:none}
+tbody tr.msg td::before{content:none}
 </style>
 </head>
 <body>
@@ -111,8 +113,8 @@ tbody tr:hover{background:var(--dark);color:var(--white)}
 <div class="wrap">
 <h1>Reading</h1>
 <p>Books I have read over the last few years, mostly philosophy and non-fiction.</p>
-<!-- REPLACE the sample rows below with your real books. One row per book: title, author, year read.
-     The numbers on the left are added automatically. Send me your list and I will build the rows for you. -->
+<!-- The books below are loaded automatically from your Google Sheet (see SHEET_CSV_URL in the script at the bottom).
+     To add or change a book, edit the sheet. Do not edit rows here. -->
 <div class="tools">
 <label for="book-filter">Search by title, author or year</label>
 <input id="book-filter" type="search" autocomplete="off">
@@ -127,9 +129,7 @@ tbody tr:hover{background:var(--dark);color:var(--white)}
 <th scope="col" aria-sort="none"><button type="button" data-col="3" data-num="1">Year read</button></th>
 </tr></thead>
 <tbody>
-<tr><td></td><td>Book title</td><td>Author name</td><td>2026</td></tr>
-<tr><td></td><td>Book title</td><td>Author name</td><td>2025</td></tr>
-<tr><td></td><td>Book title</td><td>Author name</td><td>2024</td></tr>
+<tr class="msg"><td colspan="4">Loading books...</td></tr>
 </tbody>
 </table>
 </div>
@@ -153,8 +153,8 @@ paint();
 <script>
 (function(){
 var t=document.getElementById("books"),body=t.tBodies[0],f=document.getElementById("book-filter"),c=document.getElementById("book-count");
-function count(){var rows=[].slice.call(body.rows),n=rows.filter(function(r){return !r.hidden;}).length;
-c.textContent="Showing "+n+" of "+rows.length+" books";}
+function count(){var rows=[].slice.call(body.rows).filter(function(r){return r.className!=="msg";}),n=rows.filter(function(r){return !r.hidden;}).length;
+c.textContent=rows.length?"Showing "+n+" of "+rows.length+" books":"";}
 f.addEventListener("input",function(){var q=f.value.trim().toLowerCase();
 [].forEach.call(body.rows,function(r){r.hidden=q&&r.textContent.toLowerCase().indexOf(q)===-1;});count();});
 [].forEach.call(t.querySelectorAll("thead button"),function(b){
@@ -167,6 +167,30 @@ var rows=[].slice.call(body.rows);
 rows.sort(function(a,z){var x=a.cells[col].textContent.trim(),y=z.cells[col].textContent.trim();
 return (num?(parseInt(x)||0)-(parseInt(y)||0):x.localeCompare(y))*dir;});
 rows.forEach(function(r){body.appendChild(r);});});});
+var SHEET_CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vR6R3YczbjhT1zTYlMFkiWDvg_hstscmZdce1-vs9PGCQJh6eAWh9-d7SV81I67v7i9PmVkELSG5n8V/pub?gid=0&single=true&output=csv";
+function msg(text){body.innerHTML="";var tr=body.insertRow();tr.className="msg";var td=tr.insertCell();td.colSpan=4;td.textContent=text;count();}
+function parseCSV(text){var rows=[],row=[],cur="",q=false,i,ch;
+for(i=0;i<text.length;i++){ch=text.charAt(i);
+if(q){if(ch==='"'){if(text.charAt(i+1)==='"'){cur+='"';i++;}else{q=false;}}else{cur+=ch;}}
+else if(ch==='"'){q=true;}
+else if(ch===","){row.push(cur);cur="";}
+else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&text.charAt(i+1)==="\n"){i++;}row.push(cur);cur="";rows.push(row);row=[];}
+else{cur+=ch;}}
+if(cur!==""||row.length){row.push(cur);rows.push(row);}
+return rows;}
+if(SHEET_CSV_URL.indexOf("REPLACE")!==-1){msg("The reading list is not connected yet.");}
+else{fetch(SHEET_CSV_URL).then(function(r){if(!r.ok){throw new Error("http");}return r.text();}).then(function(txt){
+var rows=parseCSV(txt),head=(rows.shift()||[]).map(function(h){return h.trim().toLowerCase();}),
+ib=head.indexOf("book_name"),ia=head.indexOf("author"),iy=head.indexOf("read_year");
+if(ib<0||ia<0||iy<0){throw new Error("columns");}
+body.innerHTML="";
+rows.forEach(function(r){var name=(r[ib]||"").trim();if(!name){return;}
+var tr=body.insertRow();tr.insertCell();
+tr.insertCell().textContent=name;
+tr.insertCell().textContent=(r[ia]||"").trim();
+tr.insertCell().textContent=(r[iy]||"").trim();});
+if(!body.rows.length){msg("No books found yet.");}else{count();}
+}).catch(function(){msg("Could not load the reading list. Please try again later.");});}
 count();
 })();
 </script>
