@@ -112,7 +112,7 @@ tbody tr.msg td::before{content:none}
 <main>
 <div class="wrap">
 <h1>Reading</h1>
-<p>Books I have read over the last few years, mostly philosophy and non-fiction.</p>
+<p>Books I have read over the last 3 years. Mostly philosophy, technical and business.</p>
 <!-- The books below are loaded automatically from your Google Sheet (see SHEET_CSV_URL in the script at the bottom).
      To add or change a book, edit the sheet. Do not edit rows here. -->
 <div class="tools">
@@ -169,7 +169,7 @@ return (num?(parseInt(x)||0)-(parseInt(y)||0):x.localeCompare(y))*dir;});
 rows.forEach(function(r){body.appendChild(r);});});});
 var SHEET_CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vR6R3YczbjhT1zTYlMFkiWDvg_hstscmZdce1-vs9PGCQJh6eAWh9-d7SV81I67v7i9PmVkELSG5n8V/pub?gid=0&single=true&output=csv";
 // Years to show. Leave empty [] to show every year. Example: var SHOW_YEARS=[2024,2025];
-var SHOW_YEARS=[2026];
+var SHOW_YEARS=[2024,2025,2026];
 function msg(text){body.innerHTML="";var tr=body.insertRow();tr.className="msg";var td=tr.insertCell();td.colSpan=4;td.textContent=text;count();}
 function parseCSV(text){var rows=[],row=[],cur="",q=false,i,ch;
 for(i=0;i<text.length;i++){ch=text.charAt(i);
